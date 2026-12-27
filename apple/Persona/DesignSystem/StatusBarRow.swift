@@ -74,8 +74,8 @@ private struct StatusBarRowScope: ViewModifier {
 }
 
 #if compiler(>=6.4) && os(iOS)
-/// A clear view behind the page, up to the screen's top, that asks UIKit where a bar goes on its top edge. Its own frame
-/// does not depend on what it reports, so the measure cannot feed back into itself (docs/apple/performance.md, P7).
+/// A clear view behind the page, up to the screen's top, that asks UIKit where a bar goes on the page's top edge. Its own
+/// frame does not depend on what it reports, so the measure cannot feed back into itself (docs/apple/performance.md, P7).
 @available(iOS 27.1, *)
 private struct StatusBarRowReader: UIViewRepresentable {
     let read: (StatusBarRow) -> Void
@@ -85,30 +85,43 @@ private struct StatusBarRowReader: UIViewRepresentable {
 
     final class Probe: UIView {
         var read: (StatusBarRow) -> Void
-        /// Apple's way to place a custom bar ("Adjusting bar behavior on iPhone Duo"): the guide stays clear of the status
-        /// bar, so the bar lines up with the system's. The edge's type is spelled out: `bar` is overloaded on it.
-        private lazy var guide = layoutGuide(for: .bar(onEdge: NSDirectionalRectEdge.top, extent: Theme.Size.tapTarget))
+        private weak var page: UIView?
+        private var guide: UILayoutGuide?
 
         init(read: @escaping (StatusBarRow) -> Void) {
             self.read = read
             super.init(frame: .zero)
             isUserInteractionEnabled = false
-            _ = guide
         }
 
         @available(*, unavailable) required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
-        override func safeAreaInsetsDidChange() {
-            super.safeAreaInsetsDidChange()
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
             setNeedsLayout()
         }
 
         override func layoutSubviews() {
             super.layoutSubviews()
-            guard window != nil else { return }
-            read(.fit(bar: guide.layoutFrame, pageWidth: bounds.width, safeTop: safeAreaInsets.top,
+            guard window != nil, let (page, guide) = pageGuide() else { return }
+            read(.fit(bar: guide.layoutFrame, pageWidth: page.bounds.width, safeTop: page.safeAreaInsets.top,
                       rowHeight: Theme.Size.tapTarget, topInset: AssistantTopBar.topInset,
-                      rightToLeft: effectiveUserInterfaceLayoutDirection == .rightToLeft))
+                      rightToLeft: page.effectiveUserInterfaceLayoutDirection == .rightToLeft))
+        }
+
+        /// The bar's region on the page's own view, its view controller's: SwiftUI gives a view it hosts no safe area, and
+        /// the region read there ran on under the clock (measured on the open Duo, iOS 27.3). Apple's way to place a custom
+        /// bar ("Adjusting bar behavior on iPhone Duo"): it stays clear of the status bar, in line with the system's bars.
+        private func pageGuide() -> (UIView, UILayoutGuide)? {
+            var next: UIResponder? = self
+            while let responder = next, !(responder is UIViewController) { next = responder.next }
+            guard let view = (next as? UIViewController)?.viewIfLoaded else { return nil }
+            if let guide, page === view { return (view, guide) }
+            // The edge's type is spelled out: `bar` is overloaded on it.
+            let made = view.layoutGuide(for: .bar(onEdge: NSDirectionalRectEdge.top, extent: Theme.Size.tapTarget))
+            page = view
+            guide = made
+            return (view, made)
         }
     }
 }

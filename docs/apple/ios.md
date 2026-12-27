@@ -1102,7 +1102,9 @@ Apps built with older Xcode do not extend under the status bar and camera on Duo
   (`UIView.LayoutRegion.bar(onEdge:extent:)`, iOS 27.1, Apple's "Adjusting bar behavior on iPhone Duo"), never by screen size; the
   bar, its fog, the screenshot banner and a space's chips move up by `lift`, their content keeps clear of the status bar, and the
   page's room at the top shrinks as much. Read only on a phone's regular-width Assistant page. Where the region is not above the
-  safe area's top, and when built with Xcode 26, nothing moves. An Agent's chat keeps its header under the status bar.
+  safe area's top (on its side: measured at y 26 with no safe area over it), and when built with Xcode 26, nothing moves.
+  Measured upright (iOS 27.3 simulator): the region is (16, 26, 509, 44) under an 82 pt safe area, up to the status bar's (525, 0, 144, 82).
+  An Agent's chat keeps its header under the status bar.
 - **The shell's side rail** (2026-11-07, TestFlight: on the outer screen every button was at the top, out of reach of the hand holding the phone): with bars on the side, the shell's
   top bars (Assistant's, Agents', Messages' when it is on, and the moving bar while the strip slides) become a rail in that column (`ShellSideRail`; `ShellView` reads the edge once with `readsVerticalBarEdge` and
   hands it down as `\.shellRailEdge`; a page whose bar skipped it put the bar back across the top while it was in front, #2318). Following Apple's iPhone Duo guidance (navigation first, then the prominent action, the tab bar below), the face (the drawer) and the page's
