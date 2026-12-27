@@ -1,10 +1,21 @@
 # Lessons: extension settings lifecycle
 
+- A Monday overnight interval still includes Tuesday's early hours when
+  Tuesday is a day off (#45078). Assign the shift by its start weekday
+  and the message count by its actual date. Test the first morning of a
+  review, a partial last hour and a missing end week. Reuse the archive's
+  alignment rules for medians and never sum overlapping snapshots.
+
 - A shallow copy of a template shares its editable fields across spaces
   (#44871). Test a change with a sibling already open, create a third space
   and check that the catalog still matches. For nested tool inputs, compare
   the description and schema from the packaged manifest with the actual
   standard input discovery reply. An empty request cannot exercise a menu.
+
+- A bookmark file can contain multiple labels for one URL (#45050).
+  Match escaped paths, ordered query strings and fragments conservatively.
+  Test nested folders, duplicate attributes and an interrupted reply after
+  the storage update. Keep the full URL out of the preview and receipt.
 
 - Spaces storage supplies a UTC write timestamp while calendar previews
   use the server's local day (#44935). Read the local clock again inside
@@ -32,6 +43,12 @@
   changes during the second. Withhold differences on partial scans and
   test two assets with identical filenames and times but different IDs.
   Ship the named time-zone fallback for hosts without system zoneinfo.
+
+- Count recurring documents by the stored date, preserving the written
+  calendar day of older offset timestamps (#45084). Rebuild every page
+  request from the original filters and verify the returned fields.
+  An unchanged total can hide a replaced record. Compare both lists,
+  including modification times, before publishing empty periods.
 
 - An album cursor can repeat an asset while the album size stays constant
   (#44989). Count unique IDs, reject conflicting repeats, and separate
@@ -84,6 +101,11 @@
   until `Base.Check` restores them (#42513). Check the copy before simulating
   a write. Test the same approval against a reopened store. A pending purchase
   can reduce the shopping gap without increasing the stock available to cook.
+
+- A speaker notes part can carry just a slide number (#45101). Follow typed links
+  in presentation order, check the return link when present and count placeholder
+  text separately. Test a hidden page whose file number differs from its position,
+  plus a detached notes part. Never attach detached text to a nearby slide.
 
 - In PowerPoint the slide root controls whether the default show skips a page (#44806).
   A nested element or a namespaced attribute can also say `show="0"`. Check both cases
@@ -145,6 +167,10 @@
 
 - Keep hub calls outside the usage store lock (#42218). A pending notification or quota lookup
   can otherwise block a local card. In tests, have the fake hub wait for a local read before replying.
+
+- Rank changes over the union of model names in both periods (#45095). A model missing
+  from the recent records can explain the largest decline. Keep both signs even when they cancel.
+  Count distinct dates after applying filters so unrelated computers cannot fill gaps.
 
 - A successful first sync does not guarantee continuous coverage (#41996). Token Usage records when
   the last successful read started for each computer. The hub's 24-hour series includes a partial
